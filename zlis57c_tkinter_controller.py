@@ -30,10 +30,18 @@ from __future__ import annotations
 import queue
 import threading
 import time
-import tkinter as tk
 from dataclasses import dataclass
-from tkinter import messagebox, ttk
 from typing import Callable, Dict, Optional
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox, ttk
+except ImportError as exc:  # pragma: no cover - depends on the host Python build
+    raise SystemExit(
+        "缺少 tkinter。请先安装 Python Tk 支持：\n"
+        "  Ubuntu/Debian: sudo apt install python3-tk\n"
+        "  macOS: 建议安装 python.org 官方 Python，或确认当前 Python 编译时包含 Tk\n"
+    ) from exc
 
 try:
     import can  # type: ignore
@@ -543,8 +551,9 @@ class ZLIS57CApp(ttk.Frame):
             try:
                 func()
             except Exception as exc:  # GUI boundary: show errors without killing Tk
-                self.enqueue_log(f"错误：{exc}")
-                self.root.after(0, lambda: messagebox.showerror("操作失败", str(exc)))
+                error_message = str(exc)
+                self.enqueue_log(f"错误：{error_message}")
+                self.root.after(0, lambda: messagebox.showerror("操作失败", error_message))
 
         threading.Thread(target=run, daemon=True).start()
 
